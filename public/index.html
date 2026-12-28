@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VELMORA CLUB — Web Control Center</title>
+<style>
+  :root {
+    --bg: #07080d;
+    --bg-elev: #0d0f18;
+    --card: #121523;
+    --card-2: #171b2d;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(167,139,250,0.35);
+    --text: #eef0f7;
+    --muted: #8b93ab;
+    --accent: #8b5cf6;
+    --accent-2: #22d3ee;
+    --pink: #f43f5e;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius: 14px;
+    --shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(1100px 600px at 85% -10%, rgba(139,92,246,0.16), transparent 60%),
+                radial-gradient(900px 500px at 10% 10%, rgba(34,211,238,0.09), transparent 55%),
+                var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  button, input, select, textarea {
+    font: inherit; color: inherit;
+  }
+  a { color: var(--accent-2); }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 256px; flex-shrink: 0;
+    background: rgba(11,13,22,0.92);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px;
+    display: flex; flex-direction: column; gap: 16px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    backdrop-filter: blur(12px);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    padding: 6px 8px 14px; border-bottom: 1px solid var(--border);
+  }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-weight: 900; font-size: 16px;
+    color: #fff; box-shadow: 0 0 22px rgba(139,92,246,0.45);
+  }
+  .brand h1 { margin: 0; font-size: 14px; letter-spacing: 0.5px; }
+  .brand small { color: var(--muted); font-size: 11px; display: block; }
+
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-group {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); padding: 10px 10px 4px; font-weight: 700;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; border: 1px solid transparent; background: transparent;
+    color: var(--muted); padding: 9px 11px; border-radius: 10px;
+    cursor: pointer; text-align: left; transition: 0.15s ease;
+    font-weight: 500;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(139,92,246,0.22), rgba(34,211,238,0.08));
+    border-color: var(--border-strong); color: #fff;
+  }
+  .nav-btn .ico { width: 18px; text-align: center; font-size: 14px; }
+  .nav-btn .pill {
+    margin-left: auto; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); color: var(--muted);
+  }
+  .nav-btn.active .pill { background: rgba(139,92,246,0.35); color: #fff; }
+
+  .side-foot {
+    margin-top: auto; padding: 12px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .dot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  /* Main */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 14px 24px;
+    background: rgba(7,8,13,0.78); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar h2 { margin: 0; font-size: 17px; }
+  .topbar .sub { color: var(--muted); font-size: 12px; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .content { padding: 22px 24px 48px; max-width: 1380px; width: 100%; }
+  .page { display: none; animation: fade 0.18s ease; }
+  .page.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Cards & Grids */
+  .grid { display: grid; gap: 14px; }
+  .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-asym { grid-template-columns: 1.55fr 1fr; }
+  @media (max-width: 1120px) {
+    .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-3, .g-asym { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .g-2, .g-4 { grid-template-columns: 1fr; }
+    .content { padding: 16px; }
+  }
+
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.008)), var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-h {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .card-h h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .card-h small { color: var(--muted); font-size: 11px; }
+
+  .kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    position: relative; overflow: hidden;
+  }
+  .kpi::after {
+    content: ""; position: absolute; right: -24px; top: -24px;
+    width: 86px; height: 86px; border-radius: 50%;
+    background: var(--kcol, rgba(139,92,246,0.18)); filter: blur(22px);
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
+  .kpi-val { font-size: 26px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.5px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); }
+
+  /* Controls */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text); cursor: pointer;
+    font-weight: 600; font-size: 12.5px; transition: 0.14s ease; white-space: nowrap;
+  }
+  .btn:hover { border-color: rgba(255,255,255,0.22); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #6d28d9);
+    border-color: rgba(167,139,250,0.45); color: #fff;
+  }
+  .btn-cyan {
+    background: linear-gradient(135deg, #06b6d4, #0284c7);
+    border-color: rgba(34,211,238,0.45); color: #fff;
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border-color: rgba(248,113,113,0.45); color: #fff;
+  }
+  .btn-ghost { background: transparent; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+  .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .input, select, textarea {
+    width: 100%; background: #0a0c14; border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 11px; font-size: 13px;
+    outline: none; transition: border-color 0.15s;
+  }
+  .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 76px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > * { flex: 1; }
+  .row-auto { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th {
+    background: rgba(255,255,255,0.03); color: var(--muted);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+    background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border);
+  }
+  .b-purple { background: rgba(139,92,246,0.18); color: #c4b5fd; border-color: rgba(139,92,246,0.4); }
+  .b-cyan { background: rgba(34,211,238,0.15); color: #67e8f9; border-color: rgba(34,211,238,0.38); }
+  .b-green { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.38); }
+  .b-amber { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.38); }
+  .b-red { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.38); }
+  .b-pink { background: rgba(244,63,94,0.16); color: #fda4af; border-color: rgba(244,63,94,0.38); }
+
+  /* Phases */
+  .phases { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .phase {
+    flex: 1; min-width: 110px; padding: 10px; border-radius: 10px;
+    background: #0b0d16; border: 1px solid var(--border); text-align: center;
+    font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase;
+  }
+  .phase.on {
+    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(239,68,68,0.18));
+    border-color: var(--amber); color: #fff; box-shadow: 0 0 18px rgba(245,158,11,0.25);
+  }
+  .phase.idle-on {
+    background: rgba(16,185,129,0.16); border-color: var(--green); color: #6ee7b7;
+  }
+
+  /* Slider */
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    height: 6px; border-radius: 99px; background: #1f243a; outline: none; width: 100%;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent-2); cursor: pointer; box-shadow: 0 0 10px var(--accent-2);
+  }
+
+  /* Activity */
+  .feed { display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; }
+  .feed-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 9px 11px; border-radius: 10px;
+    background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .feed-item time { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+  /* Code box */
+  pre.code {
+    background: #080a11; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; overflow: auto; max-height: 320px; margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; color: #c7d2fe; line-height: 1.5;
+  }
+
+  /* System tile */
+  .sys-tile {
+    padding: 11px 12px; border-radius: 10px;
+    background: #0b0e18; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sys-tile strong { font-size: 12px; display: block; }
+  .sys-tile small { font-size: 10.5px; color: var(--muted); }
+
+  /* Toast & Modal */
+  .toasts {
+    position: fixed; right: 18px; bottom: 18px; z-index: 90;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: #161a2e; border: 1px solid var(--border-strong); color: #fff;
+    padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
+    box-shadow: var(--shadow); animation: fade 0.18s ease; max-width: 340px;
+  }
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(0,0,0,0.68); backdrop-filter: blur(5px);
+    display: none; place-items: center; padding: 16px;
+  }
+  .modal-bg.open { display: grid; }
+  .modal {
+    width: 100%; max-width: 500px; background: var(--card);
+    border: 1px solid var(--border-strong); border-radius: 16px;
+    padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .modal h3 { margin: 0 0 8px; }
+  .note {
+    padding: 10px 12px; border-radius: 10px; font-size: 12px;
+    background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.28);
+    color: #cffafe;
+  }
+  .warn {
+    padding: 10px 12px; border-radius: 10px; font-size: 12px;
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35);
+    color: #fde68a;
+  }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-12 { margin-bottom: 12px; }
+  .muted { color: var(--muted); }
+  .cover-dot {
+    width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .toggle {
+    position: relative; width: 38px; height: 21px; border-radius: 99px;
+    background: #232840; border: 1px solid var(--border); cursor: pointer;
+    transition: 0.16s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ""; position: absolute; left: 2px; top: 2px;
+    width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: 0.16s;
+  }
+  .toggle.on { background: var(--green); border-color: var(--green); }
+  .toggle.on::after { left: 19px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">V</div>
+      <div>
+        <h1>VELMORA CLUB</h1>
+        <small>NOCTURA / NXS11 Panel</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group">Utama</div>
+      <button class="nav-btn active" data-page="overview"><span class="ico">◈</span> Ringkasan <span class="pill" id="pill-phase">idle</span></button>
+      <button class="nav-btn" data-page="music"><span class="ico">♪</span> Musik & DJ <span class="pill" id="pill-tracks">0</span></button>
+      <button class="nav-btn" data-page="donations"><span class="ico">◆</span> Donasi & Top 10 <span class="pill" id="pill-don">0</span></button>
+      <button class="nav-btn" data-page="players"><span class="ico">◉</span> Player Join <span class="pill" id="pill-players">0</span></button>
+
+      <div class="nav-group">Kontrol Server</div>
+      <button class="nav-btn" data-page="server"><span class="ico">↻</span> Restart & Announce</button>
+      <button class="nav-btn" data-page="systems"><span class="ico">⊞</span> Sistem & DataStore</button>
+      <button class="nav-btn" data-page="bridge"><span class="ico">⇄</span> Koneksi MCP & Luau</button>
+    </nav>
+
+    <div class="side-foot">
+      <div><span class="dot amber" id="mcp-dot"></span><strong id="mcp-status-txt">Mode Lokal (Simulasi)</strong></div>
+      <div class="muted" style="margin-top:4px;font-size:11px;">
+        Place ID: <span class="mono">93429126952699</span><br/>
+        Universe: <span class="mono">10776923533</span>
+      </div>
+      <button class="btn btn-sm mt-12" style="width:100%" onclick="go('bridge')">Atur Koneksi MCP</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="page-title">Ringkasan Sistem</h2>
+        <div class="sub" id="page-sub">(GACHA) VELMORA CLUB • NOCTURA / NXS11 Live Control Center</div>
+      </div>
+      <div class="topbar-right">
+        <span class="badge b-purple" id="wib-clock">--:--:-- WIB</span>
+        <button class="btn btn-sm" onclick="exportBackup()">⬇ Backup JSON</button>
+        <button class="btn btn-primary btn-sm" onclick="go('music')">+ Tambah Musik</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ==================== OVERVIEW ==================== -->
+      <section class="page active" id="page-overview">
+        <div class="grid g-4">
+          <div class="kpi" style="--kcol:rgba(139,92,246,0.35)">
+            <div class="kpi-label">Katalog Musik</div>
+            <div class="kpi-val" id="kpi-tracks">0</div>
+            <div class="kpi-sub">Target map: 545 track di <span class="mono">CenzDJLibrary</span></div>
+          </div>
+          <div class="kpi" style="--kcol:rgba(34,211,238,0.32)">
+            <div class="kpi-label">Donasi Tercatat</div>
+            <div class="kpi-val" id="kpi-donate">R$ 0</div>
+            <div class="kpi-sub" id="kpi-donate-sub">0 transaksi • Reset 00:00 WIB</div>
+          </div>
+          <div class="kpi" style="--kcol:rgba(16,185,129,0.32)">
+            <div class="kpi-label">Player Join Log</div>
+            <div class="kpi-val" id="kpi-players">0</div>
+            <div class="kpi-sub" id="kpi-players-sub">0 online di log panel</div>
+          </div>
+          <div class="kpi" style="--kcol:rgba(245,158,11,0.32)">
+            <div class="kpi-label">Phase Restart</div>
+            <div class="kpi-val" id="kpi-phase" style="text-transform:uppercase;">IDLE</div>
+            <div class="kpi-sub"><span class="mono">NOCT_ServerRestart</span></div>
+          </div>
+        </div>
+
+        <div class="grid g-asym mt-16">
+          <div class="card">
+            <div class="card-h">
+              <h3>Aksi Cepat</h3>
+              <small>Langsung terkirim ke log panel (atau Studio via MCP)</small>
+            </div>
+            <div class="row-auto mb-12">
+              <button class="btn btn-primary" onclick="go('music')">♪ Tambah Lagu & Speed</button>
+              <button class="btn btn-cyan" onclick="openModal('modal-announce')">📢 Kirim Pengumuman</button>
+              <button class="btn" onclick="openModal('modal-fakedon')">◆ Test Fake Donate</button>
+              <button class="btn btn-danger" onclick="go('server')">↻ Restart Server</button>
+            </div>
+            <div class="card-h mt-16" style="margin-bottom:8px;">
+              <h3>Status Modul Terdeteksi (ServerScriptService)</h3>
+              <button class="btn btn-sm btn-ghost" onclick="go('systems')">Lihat Semua →</button>
+            </div>
+            <div class="grid g-2" id="overview-systems"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h3>Aktivitas Terbaru</h3>
+              <button class="btn btn-sm btn-ghost" onclick="clearLog()">Bersihkan</button>
+            </div>
+            <div class="feed" id="activity-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MUSIC ==================== -->
+      <section class="page" id="page-music">
+        <div class="grid g-asym">
+          <div class="card">
+            <div class="card-h">
+              <h3>Tambah / Edit Track (<span class="mono">NXS11_MusicConfig</span>)</h3>
+              <span class="badge b-purple" id="edit-track-badge">Mode Tambah Baru</span>
+            </div>
+            <form id="music-form" onsubmit="saveTrack(event)">
+              <input type="hidden" id="trk-edit-idx" value="-1" />
+              <div class="row">
+                <div class="field">
+                  <label>Audio Asset ID *</label>
+                  <input class="input mono" id="trk-id" required placeholder="cth: 78526317565536" />
+                </div>
+                <div class="field">
+                  <label>Station / Genre</label>
+                  <select id="trk-genre">
+                    <option>Breakbeat Stadium</option>
+                    <option>BKB / Slowed</option>
+                    <option>Bassline Bounce</option>
+                    <option>Mashup / Remix</option>
+                    <option>Club / EDM</option>
+                    <option>Custom Request</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>Judul Lagu *</label>
+                  <input class="input" id="trk-title" required placeholder="cth: IS IT YOU STADIUM BREAKBEAT" />
+                </div>
+                <div class="field">
+                  <label>Artist / DJ</label>
+                  <input class="input" id="trk-artist" placeholder="cth: CenzDJ / VELMORA" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>PlaybackSpeed: <strong id="trk-speed-lbl" class="mono">0.43x</strong></label>
+                  <div class="row" style="gap:8px;">
+                    <input type="range" id="trk-speed-rng" min="0.1" max="2.0" step="0.01" value="0.43" oninput="syncSpeed('rng')" />
+                    <input class="input mono" style="max-width:86px" type="number" id="trk-speed" min="0.1" max="3.0" step="0.01" value="0.43" oninput="syncSpeed('num')" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>ImageId (Cover Opsional)</label>
+                  <input class="input mono" id="trk-img" placeholder="rbxassetid://119828674332021" />
+                </div>
+                <div class="field" style="max-width:96px;">
+                  <label>CoverColor</label>
+                  <input class="input" style="padding:4px;height:36px;" type="color" id="trk-color" value="#8b5cf6" />
+                </div>
+              </div>
+              <div class="row-auto">
+                <button type="submit" class="btn btn-primary">💾 Simpan Track</button>
+                <button type="button" class="btn" onclick="resetTrackForm()">Reset Form</button>
+                <button type="button" class="btn btn-cyan" onclick="pushTrackMCP()">⇄ Push ke Rustudio MCP</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h3>Audio Chain ("JERNIH + BERGEMA")</h3>
+              <span class="badge b-green">Aktif</span>
+            </div>
+            <div class="field">
+              <label>Default Volume: <span class="mono" id="lbl-vol">0.60</span></label>
+              <input type="range" id="cfg-vol" min="0" max="1" step="0.05" value="0.6" oninput="updateAudioCfg()" />
+            </div>
+            <div class="field">
+              <label>BassGain: <span class="mono" id="lbl-bass">2.5</span></label>
+              <input type="range" id="cfg-bass" min="-6" max="10" step="0.5" value="2.5" oninput="updateAudioCfg()" />
+            </div>
+            <div class="field">
+              <label>MidGain: <span class="mono" id="lbl-mid">0.5</span></label>
+              <input type="range" id="cfg-mid" min="-6" max="10" step="0.5" value="0.5" oninput="updateAudioCfg()" />
+            </div>
+            <div class="field">
+              <label>TrebleGain: <span class="mono" id="lbl-treble">1.0</span></label>
+              <input type="range" id="cfg-treble" min="-6" max="10" step="0.5" value="1.0" oninput="updateAudioCfg()" />
+            </div>
+            <div class="row-auto mt-12" style="justify-content:space-between;">
+              <span style="font-size:12px;">AllowAudioIdQueue</span>
+              <div class="toggle on" id="tgl-audioid" onclick="this.classList.toggle('on');saveCfg()"></div>
+            </div>
+            <div class="row-auto mt-12" style="justify-content:space-between;">
+              <span style="font-size:12px;">AutoPlay</span>
+              <div class="toggle on" id="tgl-autoplay" onclick="this.classList.toggle('on');saveCfg()"></div>
+            </div>
+            <div class="muted mt-12" style="font-size:11px;">
+              DJRoles: <span class="mono">OWNER, CO_OWNER, ADMIN, DEVELOPER, DJ</span> • MaxQueue: <span class="mono">25</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-h">
+            <h3>Daftar Playlist (<span id="tbl-track-count">0</span> track)</h3>
+            <div class="row-auto">
+              <input class="input" style="width:230px;" id="trk-search" placeholder="Cari judul / ID / artist..." oninput="renderTracks()" />
+              <button class="btn btn-sm" onclick="copyMusicLua()">📋 Copy Luau Snippet</button>
+              <button class="btn btn-sm btn-cyan" onclick="pullTracksMCP()">↻ Sync dari Studio</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cover</th>
+                  <th>Judul & Artist</th>
+                  <th>Audio ID</th>
+                  <th>Genre</th>
+                  <th>PlaybackSpeed</th>
+                  <th style="text-align:right;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="music-tbody"></tbody>
+            </table>
+          </div>
+          <div class="mt-16">
+            <div class="card-h" style="margin-bottom:6px;">
+              <h3>Preview Luau (<span class="mono">NXS11_MusicConfig</span>)</h3>
+              <button class="btn btn-sm" onclick="copyText('lua-music-out')">Copy</button>
+            </div>
+            <pre class="code" id="lua-music-out"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DONATIONS ==================== -->
+      <section class="page" id="page-donations">
+        <div class="grid g-4 mb-12">
+          <div class="kpi" style="--kcol:rgba(34,211,238,0.32)">
+            <div class="kpi-label">Total Robux</div>
+            <div class="kpi-val" id="don-total">R$ 0</div>
+            <div class="kpi-sub">Minimum map: <span class="mono">R$ 10</span></div>
+          </div>
+          <div class="kpi" style="--kcol:rgba(244,63,94,0.32)">
+            <div class="kpi-label">Donasi Hari Ini (WIB)</div>
+            <div class="kpi-val" id="don-today">R$ 0</div>
+            <div class="kpi-sub">Reset UTC+7 pukul 00:00</div>
+          </div>
+          <div class="kpi" style="--kcol:rgba(139,92,246,0.32)">
+            <div class="kpi-label">Top Donatur</div>
+            <div class="kpi-val" id="don-top" style="font-size:19px;">—</div>
+            <div class="kpi-sub" id="don-top-amt">R$ 0</div>
+          </div>
+          <div class="kpi" style="--kcol:rgba(16,185,129,0.32)">
+            <div class="kpi-label">Transaksi</div>
+            <div class="kpi-val" id="don-count">0</div>
+            <div class="kpi-sub">DataStore: <span class="mono">DonateTop10</span></div>
+          </div>
+        </div>
+
+        <div class="grid g-asym">
+          <div class="card">
+            <div class="card-h">
+              <h3>Riwayat Donasi</h3>
+              <div class="row-auto">
+                <input class="input" style="width:190px;" id="don-search" placeholder="Cari username..." oninput="renderDonations()" />
+                <button class="btn btn-sm" onclick="exportDonationsCSV()">⬇ CSV</button>
+                <button class="btn btn-sm btn-primary" onclick="openModal('modal-fakedon')">+ Catat / Fake Donate</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Donatur</th>
+                    <th>Nominal</th>
+                    <th>FX Tier</th>
+                    <th>Pesan</th>
+                    <th>Tipe</th>
+                  </tr>
+                </thead>
+                <tbody id="don-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h3>Top 10 Leaderboard</h3>
+              <span class="badge b-cyan">All-Time</span>
+            </div>
+            <div id="don-leaderboard"></div>
+            <div class="card-h mt-16" style="margin-bottom:8px;">
+              <h3>Distribusi Donasi</h3>
+            </div>
+            <svg id="don-chart" viewBox="0 0 360 150" style="width:100%;height:150px;background:#0a0c14;border:1px solid var(--border);border-radius:10px;"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PLAYERS ==================== -->
+      <section class="page" id="page-players">
+        <div class="card mb-12">
+          <div class="card-h">
+            <h3>Catat / Simulasi Player Join & Filter</h3>
+            <div class="row-auto">
+              <button class="btn btn-sm btn-cyan" onclick="pullPlayersMCP()">↻ Fetch Studio Players</button>
+              <button class="btn btn-sm btn-primary" onclick="openModal('modal-addplayer')">+ Tambah Log Join</button>
+            </div>
+          </div>
+          <div class="row">
+            <input class="input" id="plr-search" placeholder="Cari username atau UserId..." oninput="renderPlayers()" />
+            <select id="plr-role-filter" style="max-width:200px;" onchange="renderPlayers()">
+              <option value="">Semua Role</option>
+              <option>DEVELOPER</option><option>OWNER</option><option>CO_OWNER</option>
+              <option>ADMIN</option><option>MODERATOR</option><option>LEADER</option>
+              <option>INFLUENCER</option><option>BUILDER</option><option>VVIP</option>
+              <option>VIP</option><option>GUEST</option>
+            </select>
+            <select id="plr-status-filter" style="max-width:170px;" onchange="renderPlayers()">
+              <option value="">Semua Status</option>
+              <option value="online">Online</option>
+              <option value="left">Left</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>UserId</th>
+                  <th>Role</th>
+                  <th>Level</th>
+                  <th>Waktu Join</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="plr-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SERVER RESTART ==================== -->
+      <section class="page" id="page-server">
+        <div class="grid g-2">
+          <div class="card">
+            <div class="card-h">
+              <h3>Restart Server (<span class="mono">NOCT_ServerRestart</span>)</h3>
+              <span class="badge b-amber" id="srv-phase-badge">idle</span>
+            </div>
+            <div class="phases" id="phase-strip">
+              <div class="phase idle-on" data-ph="idle">idle</div>
+              <div class="phase" data-ph="preparing">preparing</div>
+              <div class="phase" data-ph="countdown">countdown</div>
+              <div class="phase" data-ph="restarting">restarting</div>
+              <div class="phase" data-ph="returning">returning</div>
+            </div>
+            <div class="field mt-12">
+              <label>Countdown (detik)</label>
+              <input class="input mono" type="number" id="rst-sec" min="5" max="300" value="30" />
+            </div>
+            <div class="field">
+              <label>Pesan Restart</label>
+              <input class="input" id="rst-msg" value="Server maintenance & update playlist VELMORA CLUB. Kembali otomatis!" />
+            </div>
+            <div class="row-auto">
+              <button class="btn btn-danger" onclick="confirmRestart()">↻ Mulai Restart Server</button>
+              <button class="btn" onclick="cancelRestart()">Batalkan / Reset Idle</button>
+            </div>
+            <div id="rst-timer-box" class="warn mt-12" style="display:none;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h3>Pengumuman Global (<span class="mono">NXS11_AdminConfig</span>)</h3>
+              <small><span id="ann-count">0</span> / 140</small>
+            </div>
+            <div class="field">
+              <label>Topic MessagingService</label>
+              <input class="input mono" readonly value="STUDIODEV57_NEXUS9_ADMIN_ANNOUNCE_V1" />
+            </div>
+            <div class="field">
+              <label>Pesan Pengumuman</label>
+              <textarea id="ann-input" maxlength="140" placeholder="Tulis pengumuman ke seluruh server..." oninput="document.getElementById('ann-count').textContent=this.value.length"></textarea>
+            </div>
+            <button class="btn btn-cyan" onclick="sendAnnounce()">📢 Kirim Pengumuman</button>
+
+            <div class="card-h mt-16" style="margin-bottom:8px;">
+              <h3>Admin FX (<span class="mono">NOCT_AdminFX</span>)</h3>
+            </div>
+            <div class="row-auto">
+              <button class="btn btn-sm" onclick="triggerFX('Calling Card')">🃏 Calling Card</button>
+              <button class="btn btn-sm" onclick="triggerFX('BlackHole')">🕳 BlackHole</button>
+              <button class="btn btn-sm" onclick="triggerFX('Nuke')">☢ Nuke</button>
+              <button class="btn btn-sm" onclick="triggerFX('Hammer')">🔨 Hammer</button>
+              <button class="btn btn-sm" onclick="triggerFX('Starfall')">✦ Starfall</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SYSTEMS & DATASTORES ==================== -->
+      <section class="page" id="page-systems">
+        <div class="grid g-2">
+          <div class="card">
+            <div class="card-h">
+              <h3>Semua Modul Map (<span class="mono">ServerScriptService</span>)</h3>
+              <small>16 sistem terdeteksi</small>
+            </div>
+            <div class="grid g-2" id="all-systems"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h3>DataStore Keys (<span class="mono">NXS11_DataStoreConfig</span>)</h3>
+              <small>Klik copy untuk Open Cloud</small>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Alias</th><th>DataStore Key</th><th></th></tr></thead>
+                <tbody id="ds-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BRIDGE / MCP ==================== -->
+      <section class="page" id="page-bridge">
+        <div class="grid g-2">
+          <div class="card">
+            <div class="card-h">
+              <h3>Koneksi Rustudio MCP (Live Studio)</h3>
+              <span class="badge b-amber" id="bridge-badge">Belum Terhubung</span>
+            </div>
+            <div class="note mb-12">
+              Token disimpan hanya di <span class="mono">localStorage</span> browser Anda sendiri (tidak di-hardcode di file HTML).
+              Jika browser memblokir CORS saat memanggil <span class="mono">web.rustudio.org</span>, gunakan tombol <strong>Copy Luau Snippet</strong> atau jalankan lewat backend lokal Anda.
+            </div>
+            <div class="field">
+              <label>MCP Endpoint URL</label>
+              <input class="input mono" id="mcp-url" value="https://web.rustudio.org/__mcp/b3a1aec2b0c4d185" />
+            </div>
+            <div class="field">
+              <label>Bearer Token</label>
+              <input class="input mono" type="password" id="mcp-token" placeholder="Masukkan Bearer token Rustudio..." />
+            </div>
+            <div class="row-auto">
+              <button class="btn btn-primary" onclick="testMCP()">⚡ Test & Connect MCP</button>
+              <button class="btn" onclick="saveMCPConfig()">Simpan Config</button>
+              <button class="btn btn-ghost" onclick="clearMCPConfig()">Hapus Token</button>
+            </div>
+            <pre class="code mt-12" id="mcp-log" style="max-height:160px;">Status: siap menguji koneksi MCP.</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h3>Script Luau Bridge (Untuk Server Roblox Live)</h3>
+              <button class="btn btn-sm" onclick="copyText('luau-bridge')">Copy</button>
+            </div>
+            <p class="muted" style="font-size:12px;margin-top:0;">
+              Pasang di <span class="mono">ServerScriptService</span> untuk menghubungkan game publik Roblox ke backend web Anda (kirim log PlayerJoin, Donasi, terima perintah Musik/Restart via <span class="mono">HttpService</span> & <span class="mono">MessagingService</span>).
+            </p>
+            <pre class="code" id="luau-bridge">-- VELMORA CLUB Web Bridge (ServerScriptService)
+local Http = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local Messaging = game:GetService("MessagingService")
+
+local API_BASE = "https://YOUR-BACKEND-DOMAIN/api"
+local API_KEY  = "GANTI_DENGAN_SECRET_ANDA"
+
+local function post(path, body)
+  pcall(function()
+    Http:PostAsync(API_BASE .. path, Http:JSONEncode(body),
+      Enum.HttpContentType.ApplicationJson, false, { ["x-api-key"] = API_KEY })
+  end)
+end
+
+Players.PlayerAdded:Connect(function(plr)
+  post("/player-join", {
+    userId = plr.UserId,
+    name = plr.Name,
+    displayName = plr.DisplayName,
+    jobId = game.JobId,
+    time = os.time(),
+  })
+end)
+
+-- Terima perintah global dari web (announce / music / restart)
+Messaging:SubscribeAsync("VELMORA_WEB_CMD", function(msg)
+  local data = msg.Data
+  if data.type == "restart" then
+    local rst = game.ReplicatedStorage:FindFirstChild("NOCT_Restart")
+    if rst then rst:SetAttribute("Phase", "countdown") end
+  elseif data.type == "announce" then
+    -- Forward ke handler pengumuman NXS11_AdminConfig
+  elseif data.type == "music_add" then
+    -- Tambahkan { Id=data.id, Title=data.title, Speed=data.speed }
+  end
+end)</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modal-fakedon">
+  <div class="modal">
+    <h3>Catat / Fake Donate (<span class="mono">MinimumRobux: 10</span>)</h3>
+    <div class="field">
+      <label>Username Donatur</label>
+      <input class="input" id="fd-user" placeholder="cth: VelaOwner" />
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Nominal Robux (R$)</label>
+        <input class="input mono" type="number" id="fd-amt" min="10" value="500" />
+      </div>
+      <div class="field">
+        <label>FX Cinematic</label>
+        <select id="fd-fx">
+          <option>Calling Card</option>
+          <option>Starfall</option>
+          <option>Hammer</option>
+          <option>BlackHole</option>
+          <option>Nuke</option>
+          <option>Standard</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Pesan</label>
+      <input class="input" id="fd-msg" placeholder="Mantap VELMORA CLUB!" />
+    </div>
+    <div class="field">
+      <label>Tipe</label>
+      <select id="fd-type">
+        <option value="REAL">REAL (Tercatat)</option>
+        <option value="FAKE">FAKE / TEST</option>
+      </select>
+    </div>
+    <div class="row-auto" style="justify-content:flex-end;">
+      <button class="btn" onclick="closeModals()">Batal</button>
+      <button class="btn btn-primary" onclick="addDonation()">Kirim Donasi</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-addplayer">
+  <div class="modal">
+    <h3>Tambah Log Player Join</h3>
+    <div class="row">
+      <div class="field"><label>Username</label><input class="input" id="ap-name" placeholder="cth: DjKuro" /></div>
+      <div class="field"><label>UserId</label><input class="input mono" id="ap-id" placeholder="cth: 123456789" /></div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Role</label>
+        <select id="ap-role">
+          <option>GUEST</option><option>VIP</option><option>VVIP</option><option>INFLUENCER</option>
+          <option>LEADER</option><option>BUILDER</option><option>MODERATOR</option><option>ADMIN</option>
+          <option>CO_OWNER</option><option>OWNER</option><option>DEVELOPER</option>
+        </select>
+      </div>
+      <div class="field"><label>Level</label><input class="input mono" type="number" id="ap-lvl" min="1" max="100" value="1" /></div>
+    </div>
+    <div class="row-auto" style="justify-content:flex-end;">
+      <button class="btn" onclick="closeModals()">Batal</button>
+      <button class="btn btn-primary" onclick="addPlayer()">Simpan Log</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-announce">
+  <div class="modal">
+    <h3>Kirim Pengumuman Global</h3>
+    <div class="field">
+      <label>Pesan (maks 140 karakter)</label>
+      <textarea id="ma-msg" maxlength="140" placeholder="Event DJ dimulai 5 menit lagi!"></textarea>
+    </div>
+    <div class="row-auto" style="justify-content:flex-end;">
+      <button class="btn" onclick="closeModals()">Batal</button>
+      <button class="btn btn-cyan" onclick="sendAnnounceModal()">📢 Kirim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-restart">
+  <div class="modal">
+    <h3>Konfirmasi Restart Server</h3>
+    <p class="muted" id="mr-desc"></p>
+    <div class="warn mb-12">Semua pemain di server akan menerima countdown <span class="mono">NOCT_Restart</span>.</div>
+    <div class="row-auto" style="justify-content:flex-end;">
+      <button class="btn" onclick="closeModals()">Batal</button>
+      <button class="btn btn-danger" onclick="executeRestart()">Ya, Restart Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const LS_KEY = "velmora_club_state_v1";
+const MCP_KEY = "velmora_club_mcp_v1";
+
+// Sample real tracks synced from Workspace.CenzDJLibrary / NXS11_MusicConfig
+const DEFAULT_TRACKS = [
+  { Id: "78526317565536", Title: "IS IT YOU STADIUM BREAKBEAT", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "Breakbeat Stadium", ImageId: "rbxassetid://119828674332021", Color: "#8b5cf6" },
+  { Id: "87943561798624", Title: "DJ WAITING BREAKBEAT STADIUM REMIX TERBARU VIRAL 2026", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "Breakbeat Stadium", ImageId: "rbxassetid://119828674332021", Color: "#06b6d4" },
+  { Id: "136585249795554", Title: "STOP THE WEDDING BREAKBEAT STADIUM", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "Breakbeat Stadium", ImageId: "rbxassetid://119828674332021", Color: "#ec4899" },
+  { Id: "111229263225457", Title: "PEOPLE X TERMINATOR | Mashup by la$tphnx", Artist: "la$tphnx", Speed: 0.43, Genre: "Mashup / Remix", ImageId: "rbxassetid://119828674332021", Color: "#f59e0b" },
+  { Id: "121710210408692", Title: "MILLION STARS BREAKBEAT STADIUM", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "Breakbeat Stadium", ImageId: "rbxassetid://119828674332021", Color: "#6366f1" },
+  { Id: "137426719639028", Title: "I DON'T KNOW WHY STADIUM BREAKBEAT", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "Breakbeat Stadium", ImageId: "rbxassetid://119828674332021", Color: "#10b981" },
+  { Id: "74706193146616", Title: "DJ FOLDED BREAKBEAT TERBARU 2026", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "Breakbeat Stadium", ImageId: "rbxassetid://119828674332021", Color: "#a855f7" },
+  { Id: "75348324065631", Title: "ALL I NEED STADIUM BREAKBEAT", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "Breakbeat Stadium", ImageId: "rbxassetid://119828674332021", Color: "#0ea5e9" },
+  { Id: "103423225408564", Title: "Cinderella - Bassline Bounce Feat.Rara Nandita", Artist: "Rara Nandita", Speed: 0.43, Genre: "Bassline Bounce", ImageId: "rbxassetid://119828674332021", Color: "#f43f5e" },
+  { Id: "134142539325573", Title: "DAI DAI BKB", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "BKB / Slowed", ImageId: "rbxassetid://119828674332021", Color: "#14b8a6" },
+  { Id: "75292969844488", Title: "BROKEN ANGEL X ONE DAY X PURE LOVE BKB", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "BKB / Slowed", ImageId: "rbxassetid://119828674332021", Color: "#eab308" },
+  { Id: "84928314450054", Title: "BEAUTY AND THE BEAT BKB", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "BKB / Slowed", ImageId: "rbxassetid://119828674332021", Color: "#d946ef" }
+];
+
+const SYSTEMS = [
+  { name: "NXS11_MusicConfig", desc: "545 track CenzDJ • Audio Chain", on: true },
+  { name: "NXS11_DonateConfig", desc: "Min R$10 • Reset 00:00 WIB", on: true },
+  { name: "NOCT_ServerRestart", desc: "Restart countdown & auto-return", on: true },
+  { name: "NOCT_AdminFX", desc: "FX Calling Card / Nuke / Starfall", on: true },
+  { name: "NotifWA", desc: "Notifikasi grup WhatsApp", on: true },
+  { name: "NOCT_ClanServer", desc: "Sistem Clan & Banner", on: true },
+  { name: "NOCT_BattleServer", desc: "Arena Battle", on: true },
+  { name: "NOCT_GeludServer", desc: "Mode Gelud", on: true },
+  { name: "NOCT_AFKServer", desc: "AFK Detection", on: true },
+  { name: "MuzanJackpotServer", desc: "Jackpot / Gacha Club", on: true },
+  { name: "PoolHandler", desc: "Billiard / Pool Table", on: true },
+  { name: "NekoDominoServer", desc: "Game Domino", on: true },
+  { name: "KartuWarnaServer", desc: "Game Kartu Warna", on: true },
+  { name: "CaturServer", desc: "Game Catur", on: true },
+  { name: "BartenderServer", desc: "Bartender & Drinks", on: true },
+  { name: "NXS_RejoinRestore", desc: "Restore sesi saat rejoin", on: true }
+];
+
+const DATASTORES = [
+  ["ProfileLove", "STUDIODEV57_NEXUS9_ProfileLove_V1"],
+  ["ProfileBio", "STUDIODEV57_NEXUS9_ProfileBio_V1"],
+  ["RoleEntitlements", "STUDIODEV57_R20260830_02_RoleEntitlements"],
+  ["RoleGiftPending", "STUDIODEV57_R20260830_02_RoleGiftPending"],
+  ["ProfileGiftReceipts", "STUDIODEV57_NEXUS9_ProfileGiftReceipts_V1"],
+  ["LevelProgress", "STUDIODEV57_NEXUS9_LevelProgress_V1"],
+  ["LikesTop10", "STUDIODEV57_NEXUS9_LikesTop10_V1"],
+  ["TimePlayedTop10", "STUDIODEV57_NEXUS9_TimePlayedTop10_V1"],
+  ["DonateTop10", "STUDIODEV57_NEXUS9_DonateTop10_V1"],
+  ["AdminRoleGifts", "STUDIODEV57_NEXUS9_AdminRoleGifts_V1"],
+  ["AnnounceTopic", "STUDIODEV57_NEXUS9_ADMIN_ANNOUNCE_V1"]
+];
+
+let state = loadState();
+let mcpSessionId = null;
+let mcpConnected = false;
+let restartTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {
+    tracks: DEFAULT_TRACKS,
+    donations: [
+      { id: 1, time: isoNow(-3600), user: "SampleVIP_1", amount: 500, fx: "Starfall", msg: "Ramai banget clubnya!", type: "DEMO" },
+      { id: 2, time: isoNow(-1800), user: "RaraClub", amount: 150, fx: "Calling Card", msg: "Request breakbeat kak", type: "DEMO" }
+    ],
+    players: [
+      { name: "VelmoraDev", userId: "100001", role: "DEVELOPER", level: 100, joined: isoNow(-5200), status: "online" },
+      { name: "SampleVIP_1", userId: "204881", role: "VVIP", level: 42, joined: isoNow(-2100), status: "online" },
+      { name: "RaraClub", userId: "391022", role: "VIP", level: 18, joined: isoNow(-900), status: "online" }
+    ],
+    systems: SYSTEMS,
+    audio: { vol: 0.6, bass: 2.5, mid: 0.5, treble: 1.0, autoPlay: true, allowAudioId: true },
+    phase: "idle",
+    log: [
+      { t: nowTime(), msg: "Panel VELMORA CLUB dimuat (12 sample track dari NXS11_MusicConfig)." },
+      { t: nowTime(), msg: "Data demo siap — sambungkan MCP di tab Koneksi untuk sync live." }
+    ]
+  };
+}
+function saveState() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function isoNow(offsetSec = 0) { return new Date(Date.now() + offsetSec * 1000).toISOString(); }
+function nowTime() { return new Date().toLocaleTimeString("id-ID", { hour12: false }); }
+function fmtDate(iso) { return new Date(iso).toLocaleString("id-ID", { hour12: false, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+function toast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast"; el.textContent = msg;
+  document.getElementById("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+function addLog(msg) {
+  state.log.unshift({ t: nowTime(), msg });
+  state.log = state.log.slice(0, 60);
+  saveState(); renderOverview();
+}
+function clearLog() { state.log = []; saveState(); renderOverview(); }
+
+// Navigation
+const TITLES = {
+  overview: ["Ringkasan Sistem", "(GACHA) VELMORA CLUB • NOCTURA / NXS11 Live Control Center"],
+  music: ["Musik & DJ Deck", "Kelola Audio ID, Judul, Artist, PlaybackSpeed & Audio Chain"],
+  donations: ["Donasi & Top 10", "Pantau donasi Real & Fake/Test, reset harian 00:00 WIB"],
+  players: ["Player Join & Role", "Log pemain masuk, filter role NXS11_RoleConfig & aksi cepat"],
+  server: ["Restart Server & Announce", "Kontrol NOCT_ServerRestart, pengumuman global & Admin FX"],
+  systems: ["Sistem & DataStore", "Peta modul ServerScriptService & kunci NXS11_DataStoreConfig"],
+  bridge: ["Koneksi MCP & Luau Bridge", "Sambungkan live ke Rustudio MCP atau server Roblox publik"]
+};
+function go(page) {
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
+  document.getElementById("page-title").textContent = TITLES[page][0];
+  document.getElementById("page-sub").textContent = TITLES[page][1];
+}
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => go(b.dataset.page)));
+
+// Modals
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModals() { document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open")); }
+document.querySelectorAll(".modal-bg").forEach(m => m.addEventListener("click", e => { if (e.target === m) closeModals(); }));
+
+// Clock WIB
+function tickClock() {
+  const wib = new Date(Date.now() + (7 * 60 + new Date().getTimezoneOffset()) * 60000);
+  document.getElementById("wib-clock").textContent = wib.toTimeString().slice(0,8) + " WIB";
+}
+setInterval(tickClock, 1000); tickClock();
+
+// ==================== OVERVIEW ====================
+function renderOverview() {
+  const totalDon = state.donations.reduce((a, b) => a + Number(b.amount || 0), 0);
+  const onlineCnt = state.players.filter(p => p.status === "online").length;
+  document.getElementById("kpi-tracks").textContent = state.tracks.length;
+  document.getElementById("pill-tracks").textContent = state.tracks.length;
+  document.getElementById("kpi-donate").textContent = "R$ " + totalDon.toLocaleString("id-ID");
+  document.getElementById("kpi-donate-sub").textContent = `${state.donations.length} transaksi • Reset 00:00 WIB`;
+  document.getElementById("pill-don").textContent = state.donations.length;
+  document.getElementById("kpi-players").textContent = state.players.length;
+  document.getElementById("kpi-players-sub").textContent = `${onlineCnt} online di log panel`;
+  document.getElementById("pill-players").textContent = state.players.length;
+  document.getElementById("kpi-phase").textContent = state.phase.toUpperCase();
+  document.getElementById("pill-phase").textContent = state.phase;
+
+  document.getElementById("overview-systems").innerHTML = state.systems.slice(0, 6).map(s => `
+    <div class="sys-tile">
+      <div><strong>${esc(s.name)}</strong><small>${esc(s.desc)}</small></div>
+      <span class="badge ${s.on ? "b-green" : "b-red"}">${s.on ? "ON" : "OFF"}</span>
+    </div>`).join("");
+
+  const feed = document.getElementById("activity-feed");
+  feed.innerHTML = state.log.length ? state.log.map(l => `
+    <div class="feed-item"><time class="mono">${esc(l.t)}</time><div>${esc(l.msg)}</div></div>`).join("")
+    : `<div class="muted" style="font-size:12px;">Belum ada aktivitas.</div>`;
+}
+
+// ==================== MUSIC ====================
+function syncSpeed(src) {
+  const rng = document.getElementById("trk-speed-rng");
+  const num = document.getElementById("trk-speed");
+  const val = parseFloat(src === "rng" ? rng.value : num.value) || 0.43;
+  if (src === "rng") num.value = val.toFixed(2);
+  else rng.value = Math.min(2, Math.max(0.1, val));
+  document.getElementById("trk-speed-lbl").textContent = val.toFixed(2) + "x";
+}
+function saveTrack(e) {
+  e.preventDefault();
+  const idx = parseInt(document.getElementById("trk-edit-idx").value, 10);
+  const track = {
+    Id: document.getElementById("trk-id").value.trim().replace(/[^0-9]/g, "") || document.getElementById("trk-id").value.trim(),
+    Title: document.getElementById("trk-title").value.trim(),
+    Artist: document.getElementById("trk-artist").value.trim() || "VELMORA DJ",
+    Speed: parseFloat(document.getElementById("trk-speed").value) || 0.43,
+    Genre: document.getElementById("trk-genre").value,
+    ImageId: document.getElementById("trk-img").value.trim() || "rbxassetid://119828674332021",
+    Color: document.getElementById("trk-color").value
+  };
+  if (idx >= 0) {
+    state.tracks[idx] = track;
+    addLog(`Update lagu: "${track.Title}" (ID ${track.Id}, ${track.Speed}x)`);
+    toast("Track diperbarui!");
+  } else {
+    state.tracks.unshift(track);
+    addLog(`Tambah lagu baru: "${track.Title}" (ID ${track.Id}, ${track.Speed}x)`);
+    toast("Track ditambahkan!");
+  }
+  saveState(); resetTrackForm(); renderTracks(); renderOverview();
+}
+function editTrack(idx) {
+  const t = state.tracks[idx];
+  document.getElementById("trk-edit-idx").value = idx;
+  document.getElementById("trk-id").value = t.Id;
+  document.getElementById("trk-title").value = t.Title;
+  document.getElementById("trk-artist").value = t.Artist || "";
+  document.getElementById("trk-speed").value = t.Speed;
+  document.getElementById("trk-speed-rng").value = Math.min(2, t.Speed);
+  document.getElementById("trk-speed-lbl").textContent = Number(t.Speed).toFixed(2) + "x";
+  document.getElementById("trk-genre").value = t.Genre || "Breakbeat Stadium";
+  document.getElementById("trk-img").value = t.ImageId || "";
+  document.getElementById("trk-color").value = t.Color || "#8b5cf6";
+  document.getElementById("edit-track-badge").textContent = "Edit #" + (idx + 1);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function deleteTrack(idx) {
+  const t = state.tracks[idx];
+  state.tracks.splice(idx, 1);
+  saveState(); renderTracks(); renderOverview();
+  addLog(`Hapus lagu: "${t.Title}"`); toast("Track dihapus.");
+}
+function resetTrackForm() {
+  document.getElementById("music-form").reset();
+  document.getElementById("trk-edit-idx").value = "-1";
+  document.getElementById("trk-speed").value = "0.43";
+  document.getElementById("trk-speed-rng").value = "0.43";
+  document.getElementById("trk-speed-lbl").textContent = "0.43x";
+  document.getElementById("edit-track-badge").textContent = "Mode Tambah Baru";
+}
+function updateAudioCfg() {
+  state.audio.vol = parseFloat(document.getElementById("cfg-vol").value);
+  state.audio.bass = parseFloat(document.getElementById("cfg-bass").value);
+  state.audio.mid = parseFloat(document.getElementById("cfg-mid").value);
+  state.audio.treble = parseFloat(document.getElementById("cfg-treble").value);
+  document.getElementById("lbl-vol").textContent = state.audio.vol.toFixed(2);
+  document.getElementById("lbl-bass").textContent = state.audio.bass.toFixed(1);
+  document.getElementById("lbl-mid").textContent = state.audio.mid.toFixed(1);
+  document.getElementById("lbl-treble").textContent = state.audio.treble.toFixed(1);
+  saveCfg();
+}
+function saveCfg() {
+  state.audio.allowAudioId = document.getElementById("tgl-audioid").classList.contains("on");
+  state.audio.autoPlay = document.getElementById("tgl-autoplay").classList.contains("on");
+  saveState(); renderMusicLua();
+}
+function renderTracks() {
+  const q = (document.getElementById("trk-search").value || "").toLowerCase();
+  const rows = state.tracks.map((t, i) => ({ t, i })).filter(({ t }) =>
+    !q || t.Title.toLowerCase().includes(q) || t.Id.includes(q) || (t.Artist || "").toLowerCase().includes(q)
+  );
+  document.getElementById("tbl-track-count").textContent = rows.length;
+  document.getElementById("music-tbody").innerHTML = rows.map(({ t, i }) => `
+    <tr>
+      <td><div class="cover-dot" style="background:${esc(t.Color || "#8b5cf6")}">♪</div></td>
+      <td><strong>${esc(t.Title)}</strong><div class="muted" style="font-size:11px;">${esc(t.Artist || "—")}</div></td>
+      <td class="mono">${esc(t.Id)}</td>
+      <td><span class="badge b-purple">${esc(t.Genre || "Breakbeat")}</span></td>
+      <td class="mono"><span class="badge b-cyan">${Number(t.Speed).toFixed(2)}x</span></td>
+      <td style="text-align:right;white-space:nowrap;">
+        <button class="btn btn-sm" onclick="editTrack(${i})">Edit</button>
+        <button class="btn btn-sm btn-ghost" onclick="deleteTrack(${i})">✕</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="6" class="muted" style="text-align:center;">Tidak ada lagu cocok.</td></tr>`;
+  renderMusicLua();
+}
+function renderMusicLua() {
+  const lines = state.tracks.slice(0, 12).map(t =>
+    `\t{ Id = "${t.Id}", Title = "${t.Title.replace(/"/g, '\\"')}", Artist = "${(t.Artist || "").replace(/"/g, '\\"')}", Speed = ${Number(t.Speed).toFixed(2)}, ImageId = "${t.ImageId || "rbxassetid://119828674332021"}" },`
+  );
+  const out = `-- VELMORA CLUB | Generated Snippet for NXS11_MusicConfig
+DefaultVolume = ${state.audio.vol},
+AutoPlay = ${state.audio.autoPlay},
+AllowAudioIdQueue = ${state.audio.allowAudioId},
+BassGain = ${state.audio.bass}, MidGain = ${state.audio.mid}, TrebleGain = ${state.audio.treble},
+
+-- Tracks (${state.tracks.length} total, menampilkan 12 pertama)
+${lines.join("\n")}`;
+  document.getElementById("lua-music-out").textContent = out;
+}
+function copyMusicLua() { copyText("lua-music-out"); }
+
+// ==================== DONATIONS ====================
+function renderDonations() {
+  const q = (document.getElementById("don-search").value || "").toLowerCase();
+  const filtered = state.donations.filter(d => !q || d.user.toLowerCase().includes(q) || (d.msg || "").toLowerCase().includes(q));
+  const total = state.donations.reduce((a, b) => a + Number(b.amount || 0), 0);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todaySum = state.donations.filter(d => d.time.slice(0, 10) === todayStr).reduce((a, b) => a + Number(b.amount || 0), 0);
+
+  const agg = {};
+  state.donations.forEach(d => { agg[d.user] = (agg[d.user] || 0) + Number(d.amount || 0); });
+  const top = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+  document.getElementById("don-total").textContent = "R$ " + total.toLocaleString("id-ID");
+  document.getElementById("don-today").textContent = "R$ " + todaySum.toLocaleString("id-ID");
+  document.getElementById("don-count").textContent = state.donations.length;
+  document.getElementById("don-top").textContent = top[0] ? top[0][0] : "—";
+  document.getElementById("don-top-amt").textContent = top[0] ? "R$ " + top[0][1].toLocaleString("id-ID") : "R$ 0";
+
+  document.getElementById("don-tbody").innerHTML = filtered.map(d => `
+    <tr>
+      <td class="mono muted">${fmtDate(d.time)}</td>
+      <td><strong>${esc(d.user)}</strong></td>
+      <td class="mono" style="color:var(--accent-2);font-weight:700;">R$ ${Number(d.amount).toLocaleString("id-ID")}</td>
+      <td><span class="badge b-pink">${esc(d.fx)}</span></td>
+      <td>${esc(d.msg || "—")}</td>
+      <td><span class="badge ${d.type === "REAL" ? "b-green" : d.type === "FAKE" ? "b-amber" : "b-purple"}">${esc(d.type)}</span></td>
+    </tr>`).join("") || `<tr><td colspan="6" class="muted" style="text-align:center;">Belum ada donasi.</td></tr>`;
+
+  document.getElementById("don-leaderboard").innerHTML = top.map(([u, amt], i) => `
+    <div class="sys-tile" style="margin-bottom:6px;">
+      <div class="row-auto">
+        <span class="badge ${i === 0 ? "b-amber" : i === 1 ? "b-cyan" : "b-purple"}">#${i + 1}</span>
+        <strong>${esc(u)}</strong>
+      </div>
+      <span class="mono" style="color:#6ee7b7;font-weight:700;">R$ ${amt.toLocaleString("id-ID")}</span>
+    </div>`).join("") || `<div class="muted" style="font-size:12px;">Belum ada data.</div>`;
+
+  // Simple SVG bar chart
+  const svg = document.getElementById("don-chart");
+  const bars = top.slice(0, 6);
+  const max = Math.max(10, ...bars.map(b => b[1]));
+  svg.innerHTML = bars.map(([u, amt], i) => {
+    const bw = 42, gap = 14, x = 22 + i * (bw + gap);
+    const h = Math.max(8, Math.round((amt / max) * 102));
+    const y = 122 - h;
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="url(#g1)"/>
+      <text x="${x + bw/2}" y="138" text-anchor="middle" fill="#8b93ab" font-size="9">${esc(u.slice(0,7))}</text>
+      <text x="${x + bw/2}" y="${y - 4}" text-anchor="middle" fill="#eef0f7" font-size="9">${amt}</text>`;
+  }).join("") + `<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>`;
+}
+function addDonation() {
+  const user = document.getElementById("fd-user").value.trim() || "Anonymous";
+  const amount = Math.max(10, parseInt(document.getElementById("fd-amt").value, 10) || 10);
+  const fx = document.getElementById("fd-fx").value;
+  const msg = document.getElementById("fd-msg").value.trim();
+  const type = document.getElementById("fd-type").value;
+  state.donations.unshift({ id: Date.now(), time: isoNow(), user, amount, fx, msg, type });
+  saveState(); renderDonations(); renderOverview(); closeModals();
+  addLog(`Donasi ${type}: ${user} — R$ ${amount} (FX: ${fx})`);
+  toast(`Donasi R$ ${amount} dari ${user} tercatat!`);
+}
+function exportDonationsCSV() {
+  const csv = ["time,user,amount,fx,msg,type", ...state.donations.map(d =>
+    `"${d.time}","${d.user.replace(/"/g,'""')}",${d.amount},"${d.fx}","${(d.msg||"").replace(/"/g,'""')}","${d.type}"`
+  )].join("\n");
+  download("velmora_donations.csv", csv, "text/csv");
+}
+
+// ==================== PLAYERS ====================
+function roleBadge(r) {
+  if (["DEVELOPER","OWNER","CO_OWNER"].includes(r)) return "b-pink";
+  if (["ADMIN","MODERATOR","LEADER"].includes(r)) return "b-amber";
+  if (["VVIP","VIP","INFLUENCER"].includes(r)) return "b-cyan";
+  return "b-purple";
+}
+function renderPlayers() {
+  const q = (document.getElementById("plr-search").value || "").toLowerCase();
+  const rf = document.getElementById("plr-role-filter").value;
+  const sf = document.getElementById("plr-status-filter").value;
+  const rows = state.players.filter(p =>
+    (!q || p.name.toLowerCase().includes(q) || String(p.userId).includes(q)) &&
+    (!rf || p.role === rf) && (!sf || p.status === sf)
+  );
+  document.getElementById("plr-tbody").innerHTML = rows.map(p => `
+    <tr>
+      <td><strong>${esc(p.name)}</strong></td>
+      <td class="mono">${esc(p.userId)}</td>
+      <td><span class="badge ${roleBadge(p.role)}">${esc(p.role)}</span></td>
+      <td class="mono">Lv. ${p.level}</td>
+      <td class="mono muted">${fmtDate(p.joined)}</td>
+      <td><span class="badge ${p.status === "online" ? "b-green" : "b-red"}">${p.status}</span></td>
+      <td style="text-align:right;white-space:nowrap;">
+        <button class="btn btn-sm" onclick="copyRaw('${esc(p.userId)}')">Copy ID</button>
+        <button class="btn btn-sm" onclick="togglePlayerStatus('${esc(p.userId)}')">${p.status === "online" ? "Mark Left" : "Mark Online"}</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="7" class="muted" style="text-align:center;">Tidak ada player cocok.</td></tr>`;
+}
+function addPlayer() {
+  const name = document.getElementById("ap-name").value.trim();
+  if (!name) return;
+  const p = {
+    name,
+    userId: document.getElementById("ap-id").value.trim() || String(Math.floor(100000 + Math.random() * 899999)),
+    role: document.getElementById("ap-role").value,
+    level: Math.min(100, Math.max(1, parseInt(document.getElementById("ap-lvl").value, 10) || 1)),
+    joined: isoNow(), status: "online"
+  };
+  state.players.unshift(p);
+  saveState(); renderPlayers(); renderOverview(); closeModals();
+  addLog(`Player join: ${p.name} (${p.role}, ID ${p.userId})`);
+  toast(`${p.name} ditambahkan ke log join.`);
+}
+function togglePlayerStatus(uid) {
+  const p = state.players.find(x => String(x.userId) === String(uid));
+  if (!p) return;
+  p.status = p.status === "online" ? "left" : "online";
+  saveState(); renderPlayers(); renderOverview();
+}
+
+// ==================== SERVER RESTART ====================
+function setPhase(ph) {
+  state.phase = ph; saveState();
+  document.getElementById("srv-phase-badge").textContent = ph;
+  document.querySelectorAll("#phase-strip .phase").forEach(el => {
+    el.classList.remove("on", "idle-on");
+    if (el.dataset.ph === ph) el.classList.add(ph === "idle" ? "idle-on" : "on");
+  });
+  renderOverview();
+}
+function confirmRestart() {
+  const sec = parseInt(document.getElementById("rst-sec").value, 10) || 30;
+  const msg = document.getElementById("rst-msg").value.trim();
+  document.getElementById("mr-desc").textContent = `Countdown ${sec} detik dengan pesan: "${msg}"`;
+  openModal("modal-restart");
+}
+function executeRestart() {
+  closeModals();
+  clearInterval(restartTimer);
+  let left = Math.max(5, parseInt(document.getElementById("rst-sec").value, 10) || 30);
+  const box = document.getElementById("rst-timer-box");
+  box.style.display = "block";
+  setPhase("preparing");
+  addLog(`NOCT_ServerRestart dimulai (${left}s): "${document.getElementById("rst-msg").value}"`);
+  callMCP("run_luau", { code: `local r = game.ReplicatedStorage:FindFirstChild("NOCT_Restart"); if r then r:SetAttribute("Phase","countdown") end; return r and r:GetAttribute("Phase") or "missing"` }, true);
+  setTimeout(() => { if (state.phase === "preparing") setPhase("countdown"); }, 800);
+  restartTimer = setInterval(() => {
+    left--;
+    box.textContent = `⏳ Restart countdown berjalan: ${left} detik tersisa...`;
+    if (left <= 0) {
+      clearInterval(restartTimer);
+      setPhase("restarting");
+      box.textContent = "↻ Server sedang restarting & memindahkan pemain...";
+      setTimeout(() => { setPhase("returning"); box.textContent = "✓ Pemain dikembalikan ke server baru!"; }, 2500);
+      setTimeout(() => { setPhase("idle"); box.style.display = "none"; toast("Simulasi restart selesai (idle)."); }, 5000);
+    }
+  }, 1000);
+}
+function cancelRestart() {
+  clearInterval(restartTimer);
+  document.getElementById("rst-timer-box").style.display = "none";
+  setPhase("idle");
+  addLog("NOCT_ServerRestart dibatalkan → idle.");
+  toast("Restart dibatalkan.");
+}
+function sendAnnounce() {
+  const txt = document.getElementById("ann-input").value.trim();
+  if (!txt) return toast("Isi pesan pengumuman dulu.");
+  addLog(`📢 Announce Global: "${txt}"`);
+  toast("Pengumuman terkirim ke log (siap dikirim via MessagingService).");
+  document.getElementById("ann-input").value = "";
+  document.getElementById("ann-count").textContent = "0";
+}
+function sendAnnounceModal() {
+  const txt = document.getElementById("ma-msg").value.trim();
+  if (!txt) return toast("Isi pesan dulu.");
+  addLog(`📢 Announce Global: "${txt}"`);
+  toast("Pengumuman dikirim!");
+  document.getElementById("ma-msg").value = "";
+  closeModals();
+}
+function triggerFX(name) {
+  addLog(`✦ NOCT_AdminFX dipicu: ${name}`);
+  toast(`FX "${name}" dicatat untuk dikirim ke server.`);
+}
+
+// ==================== SYSTEMS & DATASTORES ====================
+function renderSystems() {
+  document.getElementById("all-systems").innerHTML = state.systems.map((s, i) => `
+    <div class="sys-tile">
+      <div><strong>${esc(s.name)}</strong><small>${esc(s.desc)}</small></div>
+      <div class="toggle ${s.on ? "on" : ""}" onclick="state.systems[${i}].on=!state.systems[${i}].on;saveState();renderSystems();renderOverview();"></div>
+    </div>`).join("");
+  document.getElementById("ds-tbody").innerHTML = DATASTORES.map(([a, k]) => `
+    <tr>
+      <td><strong>${esc(a)}</strong></td>
+      <td class="mono">${esc(k)}</td>
+      <td style="text-align:right;"><button class="btn btn-sm" onclick="copyRaw('${esc(k)}')">Copy</button></td>
+    </tr>`).join("");
+}
+
+// ==================== MCP LIVE BRIDGE ====================
+function loadMCPConfig() {
+  try {
+    const c = JSON.parse(localStorage.getItem(MCP_KEY) || "{}");
+    if (c.url) document.getElementById("mcp-url").value = c.url;
+    if (c.token) document.getElementById("mcp-token").value = c.token;
+  } catch {}
+}
+function saveMCPConfig() {
+  const cfg = { url: document.getElementById("mcp-url").value.trim(), token: document.getElementById("mcp-token").value.trim() };
+  localStorage.setItem(MCP_KEY, JSON.stringify(cfg));
+  toast("Konfigurasi MCP disimpan di browser.");
+}
+function clearMCPConfig() {
+  localStorage.removeItem(MCP_KEY);
+  document.getElementById("mcp-token").value = "";
+  mcpConnected = false; mcpSessionId = null; updateMCPBadge();
+  toast("Token MCP dihapus dari browser.");
+}
+function updateMCPBadge() {
+  const dot = document.getElementById("mcp-dot");
+  const txt = document.getElementById("mcp-status-txt");
+  const bd = document.getElementById("bridge-badge");
+  if (mcpConnected) {
+    dot.className = "dot green"; txt.textContent = "MCP Terhubung (Live)";
+    bd.className = "badge b-green"; bd.textContent = "Terhubung";
+  } else {
+    dot.className = "dot amber"; txt.textContent = "Mode Lokal (Simulasi)";
+    bd.className = "badge b-amber"; bd.textContent = "Belum Terhubung";
+  }
+}
+async function mcpRPC(method, params) {
+  const url = document.getElementById("mcp-url").value.trim();
+  const token = document.getElementById("mcp-token").value.trim();
+  if (!url || !token) throw new Error("URL dan Bearer Token wajib diisi di tab Koneksi MCP.");
+  const headers = {
+    "Authorization": "Bearer " + token,
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+  };
+  if (mcpSessionId) headers["Mcp-Session-Id"] = mcpSessionId;
+  const res = await fetch(url, { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method, params }) });
+  const sid = res.headers.get("mcp-session-id");
+  if (sid) mcpSessionId = sid;
+  if (!res.ok) throw new Error("HTTP " + res.status + " " + res.statusText);
+  return await res.json();
+}
+async function testMCP() {
+  const log = document.getElementById("mcp-log");
+  saveMCPConfig();
+  log.textContent = "Menghubungkan ke Rustudio MCP...";
+  try {
+    const r = await mcpRPC("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "velmora-web", version: "1.0.0" } });
+    mcpConnected = true; updateMCPBadge();
+    log.textContent = "BERHASIL TERHUBUNG!\n" + JSON.stringify(r.result.serverInfo, null, 2);
+    toast("Berhasil terhubung ke Rustudio MCP!");
+    addLog("Terhubung ke Rustudio MCP live.");
+  } catch (err) {
+    mcpConnected = false; updateMCPBadge();
+    log.textContent = "GAGAL: " + err.message + "\n(Jika error CORS / Failed to fetch, browser memblokir cross-origin. Gunakan Copy Luau Snippet atau proxy lokal.)";
+    toast("Koneksi MCP gagal — cek log di tab Koneksi.");
+  }
+}
+async function callMCP(name, args, silent = false) {
+  if (!mcpConnected) { if (!silent) toast("MCP belum terhubung — perubahan disimpan lokal."); return null; }
+  try {
+    const r = await mcpRPC("tools/call", { name, arguments: args });
+    return r;
+  } catch (e) {
+    if (!silent) toast("MCP error: " + e.message);
+    return null;
+  }
+}
+async function pushTrackMCP() {
+  const id = document.getElementById("trk-id").value.trim();
+  const title = document.getElementById("trk-title").value.trim();
+  const speed = parseFloat(document.getElementById("trk-speed").value) || 0.43;
+  if (!id || !title) return toast("Isi Audio ID dan Judul dulu.");
+  if (!mcpConnected) { copyMusicLua(); return toast("MCP belum terhubung — Luau snippet disalin ke clipboard!"); }
+  const code = `local dj = workspace:FindFirstChild("CenzDJLibrary")
+if dj then
+  local s = Instance.new("Sound")
+  s.Name = ${JSON.stringify(title)}
+  s.SoundId = "rbxassetid://${id.replace(/[^0-9]/g, "")}"
+  s.PlaybackSpeed = ${speed}
+  s.Parent = dj
+  return "Added to CenzDJLibrary: " .. s.Name
+end
+return "CenzDJLibrary not found"`;
+  const r = await callMCP("run_luau", { code });
+  if (r) { toast("Track dikirim ke Rustudio!"); addLog(`MCP Push lagu "${title}" (${speed}x)`); }
+}
+async function pullTracksMCP() {
+  if (!mcpConnected) return toast("Sambungkan MCP dulu di tab Koneksi.");
+  const r = await callMCP("run_luau", { code: `local mc = game.ReplicatedStorage.NXS11_99E5F0A908D.NXS11_SERVER.NXS11_MusicConfig
+local out = {}
+for id, title, speed in mc.Source:gmatch('Id%s*=%s*["\\']?([%w_:]+)["\\']?,%s*Title%s*=%s*"([^"]+)"[^}]*Speed%s*=%s*([%d%.]+)') do
+  table.insert(out, {Id=id, Title=title, Speed=tonumber(speed), Genre="Breakbeat Stadium", Artist="CenzDJLibrary", Color="#8b5cf6"})
+  if #out >= 40 then break end
+end
+return out` });
+  if (r) {
+    try {
+      const parsed = JSON.parse(r.result.content[0].text).returned[0];
+      if (Array.isArray(parsed) && parsed.length) {
+        state.tracks = parsed; saveState(); renderTracks(); renderOverview();
+        toast(`Sync berhasil: ${parsed.length} lagu dimuat.`);
+      }
+    } catch { toast("Respons sync tidak terbaca."); }
+  }
+}
+async function pullPlayersMCP() {
+  if (!mcpConnected) return toast("Sambungkan MCP dulu di tab Koneksi (atau gunakan + Tambah Log Join).");
+  const r = await callMCP("run_luau", { code: `local list = {}
+for _, p in ipairs(game:GetService("Players"):GetPlayers()) do
+  table.insert(list, {name=p.Name, userId=tostring(p.UserId), role="GUEST", level=1, joined=os.date("!%Y-%m-%dT%H:%M:%SZ"), status="online"})
+end
+return list` });
+  if (r) {
+    try {
+      const list = JSON.parse(r.result.content[0].text).returned[0];
+      if (Array.isArray(list)) { state.players = list; saveState(); renderPlayers(); renderOverview(); toast(`${list.length} player ditarik dari Studio.`); }
+    } catch { toast("Gagal membaca daftar player."); }
+  }
+}
+
+// Helpers
+function copyText(id) { copyRaw(document.getElementById(id).textContent); }
+function copyRaw(txt) { navigator.clipboard?.writeText(txt).then(() => toast("Disalin ke clipboard!")); }
+function download(name, content, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name; a.click();
+}
+function exportBackup() { download("velmora_club_backup.json", JSON.stringify(state, null, 2), "application/json"); toast("Backup JSON diunduh."); }
+
+// Init
+loadMCPConfig();
+setPhase(state.phase || "idle");
+renderOverview();
+renderTracks();
+renderDonations();
+renderPlayers();
+renderSystems();
+updateMCPBadge();
+
+// ==================== LIVE BACKEND API ADAPTER ====================
+const API_KEY_LS = "velmora_backend_apikey_v1";
+let backendOnline = false;
+
+function getApiKey() {
+  return localStorage.getItem(API_KEY_LS) || "";
+}
+function promptApiKey() {
+  const cur = getApiKey();
+  const k = window.prompt("Masukkan API_KEY backend (sama dengan env API_KEY di server.js):", cur);
+  if (k !== null) {
+    localStorage.setItem(API_KEY_LS, k.trim());
+    syncFromBackend();
+  }
+}
+
+async function apiCall(path, method = "GET", body = null) {
+  const key = getApiKey();
+  const headers = { "Content-Type": "application/json" };
+  if (key) headers["x-api-key"] = key;
+  const res = await fetch(path, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return await res.json();
+}
+
+async function syncFromBackend() {
+  try {
+    const h = await fetch("/api/health");
+    if (!h.ok) return;
+    backendOnline = true;
+    const key = getApiKey();
+    if (!key) {
+      document.getElementById("mcp-status-txt").textContent = "Backend Siap (Klik Set API Key)";
+      document.getElementById("mcp-dot").className = "dot amber";
+      return;
+    }
+    const data = await apiCall("/api/state");
+    state.tracks = data.tracks || state.tracks;
+    state.donations = data.donations || state.donations;
+    state.players = data.players || state.players;
+    state.audio = data.audio || state.audio;
+    state.phase = data.phase || "idle";
+    if (Array.isArray(data.log)) {
+      state.log = data.log.map(x => ({ t: new Date(x.t).toLocaleTimeString("id-ID", { hour12: false }), msg: x.msg }));
+    }
+    const srvCount = Object.keys(data.servers || {}).length;
+    document.getElementById("mcp-dot").className = "dot green";
+    document.getElementById("mcp-status-txt").textContent = `Backend Live (${srvCount} server aktif)`;
+    setPhase(state.phase);
+    renderOverview();
+    renderTracks();
+    renderDonations();
+    renderPlayers();
+  } catch (e) {
+    // Running standalone file:// or wrong API key
+  }
+}
+
+// Wrap actions to forward to backend when hosted
+const _origSaveTrack = saveTrack;
+saveTrack = async function(e) {
+  const idx = parseInt(document.getElementById("trk-edit-idx").value, 10);
+  _origSaveTrack(e);
+  if (backendOnline && getApiKey()) {
+    const t = idx >= 0 ? state.tracks[idx] : state.tracks[0];
+    try { await apiCall("/api/music", "POST", { action: idx >= 0 ? "update" : "add", index: idx, track: t }); } catch {}
+  }
+};
+const _origDeleteTrack = deleteTrack;
+deleteTrack = async function(idx) {
+  _origDeleteTrack(idx);
+  if (backendOnline && getApiKey()) {
+    try { await apiCall("/api/music", "POST", { action: "delete", index: idx }); } catch {}
+  }
+};
+const _origAddDonation = addDonation;
+addDonation = async function() {
+  _origAddDonation();
+  if (backendOnline && getApiKey()) {
+    const d = state.donations[0];
+    try { await apiCall("/api/donations", "POST", d); } catch {}
+  }
+};
+const _origExecuteRestart = executeRestart;
+executeRestart = async function() {
+  _origExecuteRestart();
+  if (backendOnline && getApiKey()) {
+    try {
+      await apiCall("/api/server/restart", "POST", {
+        seconds: parseInt(document.getElementById("rst-sec").value, 10) || 30,
+        message: document.getElementById("rst-msg").value.trim()
+      });
+    } catch {}
+  }
+};
+const _origSendAnnounce = sendAnnounce;
+sendAnnounce = async function() {
+  const txt = document.getElementById("ann-input").value.trim();
+  _origSendAnnounce();
+  if (txt && backendOnline && getApiKey()) {
+    try { await apiCall("/api/server/announce", "POST", { message: txt }); } catch {}
+  }
+};
+
+// Add Set API Key button in topbar
+(function() {
+  const bar = document.querySelector(".topbar-right");
+  if (bar) {
+    const btn = document.createElement("button");
+    btn.className = "btn btn-sm btn-cyan";
+    btn.textContent = "🔑 API Key Live";
+    btn.onclick = promptApiKey;
+    bar.prepend(btn);
+  }
+})();
+
+syncFromBackend();
+setInterval(syncFromBackend, 5000);
+
+</script>
+</body>
+</html>
