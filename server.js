@@ -6,14 +6,16 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.API_KEY || "velmora-ganti-secret-ini";
-const DATA_DIR = path.join(__dirname, "data");
+const DATA_DIR = process.env.VERCEL ? "/tmp/velmora-data" : path.join(__dirname, "data");
 const DATA_FILE = path.join(DATA_DIR, "state.json");
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+} catch {}
 
 const DEFAULT_TRACKS = [
   { Id: "78526317565536", Title: "IS IT YOU STADIUM BREAKBEAT", Artist: "CenzDJLibrary", Speed: 0.43, Genre: "Breakbeat Stadium", ImageId: "rbxassetid://119828674332021", Color: "#8b5cf6" },
